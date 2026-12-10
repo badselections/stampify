@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stampify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Aref+Ruqaa:wght@400;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px 40px;background-image:radial-gradient(#2a2a2a 1px,transparent 1px);background-size:24px 24px;min-height:100dvh;box-sizing:border-box}
+.eyebrow{font-size:13px;letter-spacing:.18em;color:#9a9a9a;margin:0 0 8px}
+h1{margin:0 0 6px;font-size:26px;font-weight:700;letter-spacing:-.01em}
+.meta{font:13px ui-monospace,Menlo,monospace;color:#8a8a8a;margin-bottom:12px}
+.card{background:#1a1a1a;border-radius:20px;overflow:hidden;aspect-ratio:3/4;max-height:52dvh;margin:0 auto}
+.card{position:relative;touch-action:none}
+.zoom{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+stamp-page{width:100%;height:100%}
+.zhint{position:absolute;right:10px;bottom:10px;font:12px ui-monospace,Menlo,monospace;color:#666;background:rgba(255,255,255,.75);border-radius:999px;padding:4px 9px;pointer-events:none;transition:opacity .3s}
+.seg{display:flex;justify-content:center;margin:12px auto 0;background:#111;border:1px solid #2a2a2a;border-radius:999px;padding:4px;width:max-content}
+.seg button{border:0;border-radius:999px;padding:10px 18px;font-size:15px;background:transparent;color:#ddd;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#f2f2f2;color:#111}
+.acts{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.acts button{border:1px solid #333;border-radius:999px;padding:11px 22px;font-size:15px;background:#111;color:#fff;cursor:pointer}
+.acts button:disabled{opacity:.4}
+.up{display:block;margin-top:12px;border:1.5px dashed #3a3a3a;border-radius:16px;padding:16px;text-align:center;cursor:pointer;background:#111}
+.up.over{border-color:#888;background:#181818}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.up b{display:flex;justify-content:center;color:#f2f2f2;margin-bottom:6px}
+.up span{font:13px ui-monospace,Menlo,monospace;color:#8a8a8a}
+.up:focus-within{outline:2px solid #888;outline-offset:2px}
+
+/* ---- Stampify logo ---- */
+.brand{--ink:#E5483A;position:relative;width:min(300px,78vw);margin:6px 0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.brand svg.mark{display:block;width:100%;height:auto;overflow:visible;transform:rotate(-3deg);transform-origin:50% 50%;opacity:0}
+.brand .stamper{position:absolute;left:50%;top:50%;width:92%;margin-left:-46%;height:0;pointer-events:none;opacity:0}
+.stamper .knob{position:absolute;left:50%;bottom:50px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a6a6a,#161616 70%)}
+.stamper .neck{position:absolute;left:50%;bottom:30px;width:16px;height:24px;margin-left:-8px;border-radius:5px;background:linear-gradient(90deg,#1a1a1a,#4a4a4a,#1a1a1a)}
+.stamper .base{position:absolute;left:0;right:0;bottom:6px;height:26px;border-radius:7px;background:linear-gradient(#3b3b3b,#141414)}
+.stamper .rubber{position:absolute;left:4px;right:4px;bottom:0;height:7px;border-radius:0 0 4px 4px;background:var(--ink)}
+.brand .dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:0}
+.brand.go svg.mark{animation:mark 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+.brand.go .stamper{animation:stamper 1.5s cubic-bezier(.45,0,.2,1) forwards}
+.brand.go .dot{animation:dot 1.5s ease-out forwards}
+.brand.go{animation:thud 1.5s linear}
+@keyframes stamper{
+  0%{opacity:0;transform:translate(150px,-70px) rotate(22deg)}
+  18%{opacity:1}
+  40%{transform:translate(0,-40px) rotate(-3deg)}
+  48%{transform:translate(0,0) rotate(-3deg) scaleY(.9)}
+  58%{transform:translate(0,-10px) rotate(-3deg)}
+  85%{opacity:1}
+  100%{opacity:0;transform:translate(170px,-60px) rotate(24deg)}}
+@keyframes mark{
+  0%,47%{opacity:0;transform:rotate(-3deg) scale(1.2)}
+  48%{opacity:1;transform:rotate(-3deg) scale(1.05)}
+  56%{transform:rotate(-3deg) scale(.97)}
+  68%,100%{opacity:1;transform:rotate(-3deg) scale(1)}}
+@keyframes thud{0%,47%{transform:none}50%{transform:translate(1px,2px)}53%{transform:translate(-2px,-1px)}57%{transform:translate(1px,0)}60%,100%{transform:none}}
+@keyframes dot{0%,47%{opacity:0;transform:translate(0,0) scale(0)}52%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1)}100%{opacity:.85;transform:translate(var(--dx),var(--dy)) scale(1)}}
+.tag{font:13px ui-monospace,Menlo,monospace;color:#8a8a8a;margin:10px 0 4px}
+@media (prefers-reduced-motion:reduce){.brand svg.mark{opacity:1}.brand.go svg.mark,.brand.go .stamper,.brand.go .dot,.brand.go{animation:none}.brand .stamper{display:none}}
+
+/* ---- handwritten steps under the logo (same pen as the FitLine order card) ---- */
+.steps{--blue:#7FB2FF;--amber:#F4BE5C;--green:#5CCB8A;--red:#F0604F;--purple:#C59BFF;--txt:#ffffff;position:relative;margin:6px 0 6px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:min(300px,78vw);box-sizing:border-box;padding-left:calc(min(300px,78vw)*.1)}
+.steps .ln{position:relative;display:inline-flex;align-items:center;gap:12px;direction:ltr;font:700 23px/1.4 'Caveat',cursive;color:var(--txt);clip-path:inset(-14px 100% -14px -16px)}
+.steps .num{position:relative;display:inline-grid;place-items:center;width:26px;height:26px;flex:none}
+.steps .num b{position:relative;font:700 21px/1 'Caveat',cursive;direction:ltr}
+.steps .n1{--c:var(--blue)}.steps .n2{--c:var(--amber)}.steps .n3{--c:var(--purple)}
+.steps .num b{color:var(--c)}
+.steps svg{overflow:visible}
+.steps path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.steps .circ{position:absolute;inset:-5px -7px;width:calc(100% + 14px);height:calc(100% + 10px);display:none}
+.steps .circ path{stroke:var(--c);stroke-width:2}
+.steps .box,.steps .tick{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);display:none}
+.steps .box path{stroke:var(--txt);stroke-width:1.8;opacity:.8}
+.steps .tick path{stroke:var(--c);stroke-width:3}
+.steps .stn{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);display:none;transform:rotate(-12deg) scale(1.6);opacity:0}
+.steps .stn circle{fill:var(--c);stroke:none}.steps .stn circle.o{fill:none;stroke:var(--c);stroke-width:1.5}
+.steps .hl,.steps .hl2{position:absolute;left:-3px;right:-3px;top:38%;bottom:8%;border-radius:3px 6px 4px 7px;background:var(--c);opacity:.35;transform:scaleX(0);transform-origin:100% 50%;display:none}
+.steps .k{position:relative;display:inline-block;color:#fff}
+.steps .k1{--c:var(--blue)}.steps .k2{--c:var(--green)}.steps .k3{--c:var(--red)}.steps .k4{--c:var(--purple)}
+.steps .kw{position:relative}
+.steps .ul{position:absolute;left:-2px;right:-2px;bottom:-3px;width:calc(100% + 4px);height:8px;display:none}
+.steps .ul path{stroke:var(--c);stroke-width:2}
+.steps .arr{position:absolute;display:none;width:46px;height:40px;right:calc(min(300px,78vw)*.185 + 22px);top:-30px}
+.steps .arr path{stroke:var(--txt);stroke-width:1.8;opacity:.75}
+/* animation clock: line writes at --d, its marks follow */
+.steps.go .ln{animation:write .7s steps(14,end) forwards;animation-delay:var(--d)}
+.steps.go .ln .circ path,.steps.go .ln .box path{animation:drw .5s ease-out forwards;animation-delay:calc(var(--d) + .6s)}
+.steps.go .ln .tick path{animation:drw .35s ease-out forwards;animation-delay:calc(var(--d) + 1s)}
+.steps.go .ln .ul path{animation:drw .5s ease-out forwards;animation-delay:calc(var(--d) + .7s)}
+.steps.go .ln .hl,.steps.go .ln .hl2{animation:hl .45s ease-out forwards;animation-delay:calc(var(--d) + .65s)}
+.steps.go .ln .stn{animation:stn .35s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--d) + .55s)}
+.steps.go .arr path{animation:drw .6s ease-out forwards;animation-delay:-.05s}
+@keyframes write{to{clip-path:inset(-14px -16px -14px -16px)}}
+@keyframes drw{to{stroke-dashoffset:0}}
+@keyframes hl{to{transform:scaleX(1)}}
+@keyframes stn{to{opacity:1;transform:rotate(-12deg) scale(1)}}
+/* 1: circled numbers + coloured words */
+.v1 .circ{display:block}
+/* 2: marker highlight over the key words */
+.v2 .k{color:#161616;padding:0 3px}.v2 .hl{display:block;opacity:.92;top:12%;bottom:4%;left:-2px;right:-2px;border-radius:4px 9px 5px 10px;transform:scaleX(0) rotate(-1.5deg)}.v2 .k .kw{z-index:1}
+.steps.go.v2 .ln .hl{animation:hl2 .45s ease-out forwards;animation-delay:calc(var(--d) + .65s)}
+@keyframes hl2{to{transform:scaleX(1) rotate(-1.5deg)}}
+.v2 .ln{color:var(--txt)}.v2 .num b{font-size:24px}
+.v2 .num b::after{content:".";color:var(--c)}
+/* 3: hand-drawn checklist, each box ticked */
+.v3 .box,.v3 .tick{display:block}.v3 .num b{display:none}
+/* 4: note paper with tape */
+.v4{--blue:#2f6fd6;--amber:#b97a0a;--green:#1f8a4c;--red:#c8372d;--txt:#2a2622;background:#fbf4e2;border-radius:4px;padding-top:14px;padding-bottom:12px;padding-left:16px;box-shadow:0 10px 24px rgba(0,0,0,.35);transform:rotate(-1.2deg);margin-top:12px;
+  background-image:linear-gradient(transparent 29px,rgba(47,111,214,.15) 29px,rgba(47,111,214,.15) 30px);background-size:100% 30px;background-position:0 6px}
+.v4::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;translate:-50% 0;rotate:3deg;background:rgba(230,220,180,.6)}
+.v4 .circ{display:block}
+/* 5: arrow from the logo + squiggly underlines */
+.v5 .arr{display:block}.v5 .ul{display:block}.v5 .circ{display:block}
+/* 6: numbers stamped in ink, words underlined */
+.v6 .stn{display:block}.v6 .num b{color:#141414}
+.pick6{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;font:12px ui-monospace,Menlo,monospace;color:#8a8a8a}
+.pick6 button{width:30px;height:30px;border-radius:50%;border:1px solid #333;background:#111;color:#ddd;font:600 13px system-ui;cursor:pointer}
+.pick6 button[aria-pressed="true"]{background:#f2f2f2;color:#111}
+.meta{display:none}
+@media (prefers-reduced-motion:reduce){.steps .ln{clip-path:none}.steps path{stroke-dashoffset:0}.steps .hl,.steps .hl2{transform:none}.steps .stn{opacity:1;transform:rotate(-12deg)}}
+
+/* ---- share sheet ---- */
+#sh{background:#C59BFF;color:#160c26;border-color:#C59BFF;font-weight:600}
+.shareBox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;box-sizing:border-box}
+.shareBox[hidden]{display:none}
+.shareBox img{max-width:100%;max-height:62dvh;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.shareBox .row{display:flex;gap:10px}
+.shareBox button{border:1px solid #333;border-radius:999px;padding:11px 22px;font-size:15px;background:#111;color:#fff;cursor:pointer}
+.shareBox .go2{background:#C59BFF;border-color:#C59BFF;color:#160c26;font-weight:600}
+.shareBox p{margin:0;font:700 19px 'Caveat',cursive;color:#cfc6b4;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 style="margin:0"><div class="brand" id="brand" role="img" aria-label="Stampify" title="tap to stamp again">
+    <svg class="mark" viewBox="0 0 300 78" aria-hidden="true">
+      <defs>
+        <filter id="ink" x="-5%" y="-10%" width="110%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="11" result="w"/>
+          <feColorMatrix in="w" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.9" result="wm"/>
+          <feComposite in="d" in2="wm" operator="in"/>
+        </filter>
+      </defs>
+      <g filter="url(#ink)" fill="none" stroke="var(--ink)">
+        <rect x="4" y="4" width="292" height="70" rx="12" stroke-width="5"/>
+        <rect x="12" y="12" width="276" height="54" rx="7" stroke-width="1.6"/>
+        <text x="150" y="50" text-anchor="middle" textLength="236" lengthAdjust="spacingAndGlyphs" font-family="'Rubik Mono One',Impact,sans-serif" font-size="30" fill="var(--ink)" stroke="none">STAMPIFY</text>
+      </g>
+    </svg>
+    <div class="stamper" aria-hidden="true"><div class="knob"></div><div class="neck"></div><div class="base"><div class="rubber"></div></div></div>
+    <i class="dot" style="left:2%;top:18%;--dx:-10px;--dy:-6px"></i>
+    <i class="dot" style="left:96%;top:70%;--dx:9px;--dy:6px;width:4px;height:4px"></i>
+    <i class="dot" style="left:88%;top:4%;--dx:6px;--dy:-9px;width:3px;height:3px"></i>
+    <i class="dot" style="left:10%;top:88%;--dx:-7px;--dy:8px;width:4px;height:4px"></i>
+  </div></h1>
+  <div class="steps v6" id="steps">
+    <svg class="arr arr0" viewBox="0 0 60 50" aria-hidden="true"><path pathLength="1" d="M48 2 C 54 18, 40 34, 14 40 M14 40 L 24 32 M14 40 L 25 45"/></svg>
+    <span class="ln" style="--d:0s"><span class="num n1"><i class="hl2"></i><svg class="stn" viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#ink)"><circle cx="20" cy="20" r="16"/><circle class="o" cx="20" cy="20" r="18.5"/></g></svg><b>1</b><svg class="circ" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M70 8 C 46 -2, 10 6, 8 30 C 6 54, 60 60, 86 44 C 104 32, 96 8, 74 5 C 66 4, 58 6, 52 9"/></svg><svg class="box" viewBox="0 0 30 30" aria-hidden="true"><path pathLength="1" d="M4 5 L26 3.5 L27 26 L3.5 27 Z"/></svg><svg class="tick" viewBox="0 0 30 30" aria-hidden="true"><path pathLength="1" d="M6 15 L12.5 22 L27 4"/></svg></span><span class="tx"><span class="k k1"><i class="hl"></i><span class="kw">Upload</span><svg class="ul" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 6 C 15 2, 25 9, 38 5 S 62 2, 75 6 S 92 8, 98 4"/></svg></span> any paper</span></span>
+    <span class="ln" style="--d:1s"><span class="num n2"><i class="hl2"></i><svg class="stn" viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#ink)"><circle cx="20" cy="20" r="16"/><circle class="o" cx="20" cy="20" r="18.5"/></g></svg><b>2</b><svg class="circ" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M70 8 C 46 -2, 10 6, 8 30 C 6 54, 60 60, 86 44 C 104 32, 96 8, 74 5 C 66 4, 58 6, 52 9"/></svg><svg class="box" viewBox="0 0 30 30" aria-hidden="true"><path pathLength="1" d="M4 5 L26 3.5 L27 26 L3.5 27 Z"/></svg><svg class="tick" viewBox="0 0 30 30" aria-hidden="true"><path pathLength="1" d="M6 15 L12.5 22 L27 4"/></svg></span><span class="tx"><span class="k k2"><i class="hl"></i><span class="kw">Stamp it</span><svg class="ul" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 6 C 15 2, 25 9, 38 5 S 62 2, 75 6 S 92 8, 98 4"/></svg></span> or <span class="k k3"><i class="hl"></i><span class="kw">bin it</span><svg class="ul" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 6 C 15 2, 25 9, 38 5 S 62 2, 75 6 S 92 8, 98 4"/></svg></span></span></span>
+    <span class="ln" style="--d:2s"><span class="num n3"><i class="hl2"></i><svg class="stn" viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#ink)"><circle cx="20" cy="20" r="16"/><circle class="o" cx="20" cy="20" r="18.5"/></g></svg><b>3</b></span><span class="tx"><span class="k k4"><span class="kw">Share it</span></span> with friends</span></span>
+  </div>
+  <div class="meta" id="meta">Sample page · Loading · WebGL</div>
+  <div class="card" id="card"><div class="zoom" id="zoom"><stamp-page id="sp" src="page.png"></stamp-page></div><span class="zhint" id="zhint">pinch to zoom</span></div>
+  <div class="seg" role="group" aria-label="Camera">
+    <button type="button" id="camOn" aria-pressed="true">Camera moves</button>
+    <button type="button" id="camOff" aria-pressed="false">Camera still</button>
+  </div>
+  <div class="acts">
+    <button type="button" id="ap">Approve it</button>
+    <button type="button" id="rj">Reject it</button>
+    <button type="button" id="un" hidden>Undo</button>
+    <button type="button" id="sh" hidden>Share it</button>
+  </div>
+  <label class="up" id="up">
+    <input type="file" id="file" accept="image/*,.pdf">
+    <b aria-label="Upload a page"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5V14"/></svg></b>
+    <span id="upInfo">tap or drop an image or PDF to use as the page</span>
+  </label>
+</div>
+<script>
+/* let the stamp's WebGL canvas be read back (for "share") */
+(function(){const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){if(/webgl/.test(t)){o=Object.assign({},o||{},{preserveDrawingBuffer:true});}return g.call(this,t,o);};})();
+</script>
+<div class="shareBox" id="shareBox" hidden role="dialog" aria-label="Share">
+  <img id="shareImg" alt="Your page with the ink stamp on it">
+  <p>Press and hold the picture to save it, or share it right away</p>
+  <div class="row"><button type="button" class="go2" id="shareGo">Share</button><button type="button" id="shareClose">Close</button></div>
+</div>
+<script src="stamp-page.js"></script>
+<script>
+const sp=document.getElementById('sp'),meta=document.getElementById('meta');
+const ap=document.getElementById('ap'),rj=document.getElementById('rj'),un=document.getElementById('un');
+sp.addEventListener('ready',()=>{meta.textContent='Sample page · Ready · WebGL';});
+sp.addEventListener('decision',e=>{meta.textContent=(lastURL?'Your page':'Sample page')+' · '+(e.detail.decision==='approve'?'Approved':'Rejected')+' · WebGL';});
+const sh=document.getElementById('sh');let verdict=null,shTimer=0;
+const busy=on=>{ap.disabled=rj.disabled=on;un.hidden=!on;if(!on){sh.hidden=true;verdict=null;clearTimeout(shTimer);}};
+const readyShare=v=>{verdict=v;clearTimeout(shTimer);shTimer=setTimeout(()=>{sh.hidden=false;},v==='approve'?2200:3200);};
+ap.onclick=()=>{if(sp.approve()!==false){busy(true);readyShare('approve');}};
+rj.onclick=()=>{if(sp.reject()!==false){busy(true);readyShare('reject');}};
+un.onclick=()=>{sp.reset();busy(false);meta.textContent=(lastURL?'Your page':'Sample page')+' · Ready · WebGL';};
+const cam=on=>{sp.setAttribute('camera',on?'true':'false');document.getElementById('camOn').setAttribute('aria-pressed',on);document.getElementById('camOff').setAttribute('aria-pressed',!on);};
+document.getElementById('camOn').onclick=()=>cam(true);
+document.getElementById('camOff').onclick=()=>cam(false);
+
+/* upload: the chosen file becomes the page */
+const file=document.getElementById('file'),up=document.getElementById('up'),upInfo=document.getElementById('upInfo');
+let lastURL=null;
+async function pdfToPng(f){
+  const lib=await import(new URL('lib/pdf.min.js',location.href).href);
+  lib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;
+  const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  const page=await doc.getPage(1),v0=page.getViewport({scale:1}),v=page.getViewport({scale:2048/v0.width});
+  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:g,viewport:v}).promise;
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+// shrink to at most 2048px and re-encode, so any phone photo (huge, HEIC, rotated) works as a texture
+async function normalize(blob){
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('decode'));i.src=url;});
+    const k=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',.9);
+  }finally{URL.revokeObjectURL(url);}
+}
+// make sure the URL really loads as an image here before handing it to the stamp
+const loads=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u;});
+async function usePage(f){
+  if(!f)return;
+  upInfo.textContent='loading…';
+  let step='read';
+  try{
+    const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+    step=isPdf?'pdf':'image';
+    const blob=isPdf?await pdfToPng(f):f;
+    step='resize';
+    const url=await normalize(blob);
+    step='check';
+    if(!(await loads(url)))throw new Error('blocked');
+    sp.reset();busy(false);
+    lastURL=url;
+    if(window.resetZoom)resetZoom();
+    sp.src=url;
+    meta.textContent='Your page · Ready · WebGL';
+    upInfo.textContent=Math.max(1,Math.round(f.size/1024))+' KB · tap or drop another to replace';
+  }catch(e){upInfo.textContent='could not use that file ('+step+': '+(e&&e.message||e)+')';}
+}
+file.addEventListener('change',()=>usePage(file.files[0]));
+['dragenter','dragover'].forEach(t=>up.addEventListener(t,e=>{e.preventDefault();up.classList.add('over');}));
+['dragleave','drop'].forEach(t=>up.addEventListener(t,e=>{e.preventDefault();up.classList.remove('over');}));
+up.addEventListener('drop',e=>usePage(e.dataTransfer.files[0]));
+
+/* pinch to zoom the page, drag to move it, double-tap to reset */
+(function(){
+  const card=document.getElementById('card'),zoom=document.getElementById('zoom'),hint=document.getElementById('zhint');
+  const pts=new Map();let k=1,x=0,y=0,start=null,lastTap=0;
+  const clamp=()=>{const w=card.clientWidth,h=card.clientHeight;k=Math.min(4,Math.max(1,k));x=Math.min(0,Math.max(w-w*k,x));y=Math.min(0,Math.max(h-h*k,y));};
+  // while fingers move: cheap CSS scale. When they stop: really resize the stamp so it re-renders sharp.
+  let sharpK=1,settle=0;
+  const draw=()=>{clamp();zoom.style.transform=`translate(${x}px,${y}px) scale(${k/sharpK})`;hint.style.opacity=k>1.02?0:1;clearTimeout(settle);settle=setTimeout(sharpen,180);};
+  const sharpen=()=>{if(pts.size)return;sharpK=k;zoom.style.width=zoom.style.height=(k*100)+'%';zoom.style.right=zoom.style.bottom='auto';zoom.style.transform=`translate(${x}px,${y}px)`;};
+  const local=e=>{const r=card.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  const snap=()=>{const a=[...pts.values()];
+    if(a.length>=2){const m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;start={m,d,k,x,y};}
+    else if(a.length===1){start={p:a[0],x,y,k};}else start=null;};
+  card.addEventListener('pointerdown',e=>{pts.set(e.pointerId,local(e));snap();
+    if(pts.size===1){const t=performance.now();if(t-lastTap<300){k=1;x=0;y=0;draw();}lastTap=t;}});
+  card.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,local(e));const a=[...pts.values()];
+    if(a.length>=2&&start.d){const m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;
+      const nk=Math.min(4,Math.max(1,start.k*d/start.d));
+      x=m.x-(start.m.x-start.x)*nk/start.k;y=m.y-(start.m.y-start.y)*nk/start.k;k=nk;draw();}
+    else if(a.length===1&&start.p&&k>1){x=start.x+a[0].x-start.p.x;y=start.y+a[0].y-start.p.y;draw();}});
+  const up=e=>{pts.delete(e.pointerId);snap();if(!pts.size){clearTimeout(settle);settle=setTimeout(sharpen,120);}};
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>card.addEventListener(t,up));
+  card.addEventListener('wheel',e=>{e.preventDefault();const p=local(e),nk=Math.min(4,Math.max(1,k*Math.exp(-e.deltaY*.002)));x=p.x-(p.x-x)*nk/k;y=p.y-(p.y-y)*nk/k;k=nk;draw();},{passive:false});
+  // a new page starts un-zoomed
+  window.resetZoom=()=>{k=1;x=0;y=0;draw();};
+})();
+
+/* logo: stamp it once the font is ready, and again on tap */
+(function(){
+  const b=document.getElementById('brand');
+  const st=document.getElementById('steps');
+  const play=()=>{b.classList.remove('go');void b.offsetWidth;b.classList.add('go');};
+  b.addEventListener('click',play);
+  const write=()=>{st.classList.remove('go');void st.offsetWidth;st.classList.add('go');};
+  const start=()=>{setTimeout(play,250);setTimeout(write,1150);};
+  (document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("30px 'Rubik Mono One'"),document.fonts.load("25px 'Aref Ruqaa'"),document.fonts.load("700 24px 'Caveat'")]).then(start,start):start();
+})();
+
+/* ---- share: draw the page with the ink stamp on it, then share or save ---- */
+(function(){
+  const box=document.getElementById('shareBox'),img=document.getElementById('shareImg'),hint=box.querySelector('p');
+  let blob=null;
+  const load=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u;});
+  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+  function stampMark(text,color,w){
+    const h=Math.round(w*.34),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+    g.strokeStyle=g.fillStyle=color;g.lineWidth=w*.022;rr(g,w*.02,h*.06,w*.96,h*.88,h*.16);g.stroke();
+    g.lineWidth=w*.007;rr(g,w*.05,h*.16,w*.9,h*.68,h*.1);g.stroke();
+    const F=s=>`900 ${s}px 'Rubik Mono One','Aref Ruqaa',Impact,sans-serif`;
+    let fs=h*.42;g.font=F(fs);const tw=g.measureText(text).width;if(tw>w*.8){fs*=w*.8/tw;g.font=F(fs);}
+    g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+fs*.04);
+    g.globalCompositeOperation='destination-out';
+    for(let i=0;i<w*1.4;i++){g.globalAlpha=Math.random()*.55;g.beginPath();g.arc(Math.random()*w,Math.random()*h,Math.random()*w*.012,0,7);g.fill();}
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';return c;
+  }
+  async function make(v){
+    const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    g.fillStyle='#ececec';g.fillRect(0,0,W,H);
+    const page=await load(lastURL||'page.png');
+    const k=Math.min((W*.8)/page.naturalWidth,(H*.78)/page.naturalHeight),pw=page.naturalWidth*k,ph=page.naturalHeight*k,px=(W-pw)/2,py=(H-ph)/2-30;
+    g.save();g.shadowColor='rgba(0,0,0,.22)';g.shadowBlur=40;g.shadowOffsetY=16;g.fillStyle='#fff';g.fillRect(px,py,pw,ph);g.restore();
+    g.drawImage(page,px,py,pw,ph);
+    const txt=v==='approve'?(sp.getAttribute('approvetext')||'APPROVED'):(sp.getAttribute('rejecttext')||'REJECTED');
+    const col=v==='approve'?'#1f7a3a':'#c62828';
+    const m=stampMark(txt,col,Math.round(pw*.62));
+    g.save();g.translate(px+pw*.62,py+ph*.74);g.rotate(-.16);g.globalAlpha=.9;g.drawImage(m,-m.width/2,-m.height/2);g.restore();
+    g.fillStyle='#9a9a9a';g.font="400 30px 'Rubik Mono One',Impact,sans-serif";g.textAlign='center';g.fillText('STAMPIFY',W/2,H-54);
+    return new Promise(r=>c.toBlob(r,'image/png'));
+  }
+  sh.addEventListener('click',async()=>{
+    sh.disabled=true;
+    try{blob=await make(verdict||'approve');img.src=URL.createObjectURL(blob);box.hidden=false;}catch(e){}
+    finally{sh.disabled=false;}
+  });
+  document.getElementById('shareClose').onclick=()=>{box.hidden=true;};
+  document.getElementById('shareGo').onclick=async()=>{
+    if(!blob)return;
+    const f=new File([blob],'stampify.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Stampify'});return;}}
+    catch(e){if(e&&e.name==='AbortError')return;}
+    try{const dl=window.claude&&await window.claude.use('downloads');if(dl){await dl.save({filename:'stampify.png',data:blob});return;}}catch(e){}
+    hint.textContent='Press and hold the picture to save it';
+  };
+})();
+</script>
+</body>
+
+</html>
